@@ -1,0 +1,6 @@
+pandas>=2.1
+python-dotenv>=1.0
+pytz>=2024.1
+
+# Breeze SDK (package name is typically `breeze-connect`, module is `breeze_connect`)
+breeze-connect>=1.0.58
