@@ -14,3 +14,6 @@ class ReportWriter:
         self.out_dir.mkdir(parents=True, exist_ok=True)
         result.trades.to_csv(self.out_dir / "trades.csv", index=False)
         result.daily_mtm.to_csv(self.out_dir / "daily_mtm.csv", index=False)
+
+        if getattr(result, "skipped_weeks", None) is not None:
+            result.skipped_weeks.to_csv(self.out_dir / "skipped_weeks.csv", index=False)

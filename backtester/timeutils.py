@@ -6,7 +6,6 @@ import pytz
 
 
 IST = pytz.timezone("Asia/Kolkata")
-UTC = pytz.UTC
 
 
 def combine_ist(d: date, t: time) -> datetime:
@@ -15,15 +14,16 @@ def combine_ist(d: date, t: time) -> datetime:
     return IST.localize(datetime(d.year, d.month, d.day, t.hour, t.minute, t.second))
 
 
-def to_utc_z(dt_ist: datetime) -> str:
-    """Convert IST dt to a Breeze-friendly UTC ISO string with Z.
+def to_breeze_dt(dt_ist: datetime) -> str:
+    """Format a datetime for Breeze historical endpoints.
 
-    Breeze endpoints commonly accept `YYYY-MM-DDTHH:MM:SS.000Z`.
+    IMPORTANT: Breeze's `get_historical_data_v2` expects timestamps in *market local time*
+    (Asia/Kolkata) even if the string ends with 'Z'. Passing true UTC shifts the request
+    window and can return the wrong candles.
     """
 
-    dt_utc = dt_ist.astimezone(UTC)
-    # milliseconds fixed to .000Z
-    return dt_utc.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    dt_ist = ensure_ist(dt_ist).astimezone(IST)
+    return dt_ist.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
 def ensure_ist(dt: datetime) -> datetime:

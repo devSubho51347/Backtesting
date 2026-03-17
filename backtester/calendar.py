@@ -13,6 +13,9 @@ from .config import BacktestConfig
 class WeeklyExpiryCalendar:
     cfg: BacktestConfig
 
+    def weekly_expiry_weekday(self) -> int:
+        return int(self.cfg.weekly_expiry_weekday)
+
     def adjusted_weekly_expiries(
         self,
         start: date,
@@ -31,11 +34,11 @@ class WeeklyExpiryCalendar:
         dates = pd.to_datetime(spot_5m["datetime"]).dt.date
         trading_days = set(dates.unique().tolist())
 
-        # find all Thursdays in [start, end]
+        # find all weekly expiry weekdays in [start, end]
         expiries: list[date] = []
         d = start
         while d <= end:
-            if d.weekday() == 3:  # Thu (Mon=0)
+            if d.weekday() == self.weekly_expiry_weekday():
                 expiries.append(d)
             d += timedelta(days=1)
 

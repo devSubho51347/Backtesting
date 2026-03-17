@@ -43,6 +43,16 @@ BREEZE_SESSION_TOKEN=...
 python -m backtester run --start 2025-01-01 --end 2025-02-06
 ```
 
+### Strategy B (post Sep-2025 Tuesday weekly expiry)
+
+```powershell
+python -m backtester run --strategy B --start 2025-09-01 --end 2025-10-31 --out output_b
+```
+
+Additional output:
+
+- `output_b/skipped_weeks.csv` – weeks where no trade was taken and the reason
+
 Outputs:
 
 - `output/trades.csv`

@@ -1,0 +1,2 @@
+entry_expiry,entry_dt,next_expiry,next2_expiry,spot_at_entry,status,reason,short_strike,short_entry_premium,hedge_strike,hedge_entry_premium
+2025-09-02,2025-09-02T15:15:00+05:30,2025-09-09,2025-09-16,24587.5,TRADE_TAKEN,,24350,46.75,23850,21.6

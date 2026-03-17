@@ -15,6 +15,10 @@ class BacktestConfig:
     daily_mtm_time: time = time(15, 25)
     interval: str = "5minute"
 
+    # Weekly expiry calendar
+    # weekday: Mon=0 ... Sun=6
+    weekly_expiry_weekday: int = 3  # Thu (legacy)
+
     # Strategy
     strike_step: int = 50
     offset_1: int = 200
@@ -32,6 +36,23 @@ class BacktestConfig:
     options_exchange_code: str = "NFO"
     options_product_type: str = "options"
     option_right: str = "call"
+
+    # Strategy B (post-Sep-2025)
+    strategy_b_entry_time: time = time(15, 15)
+    strategy_b_exit_time: time = time(15, 15)
+    strategy_b_exit_weekday: int = 4  # Fri
+
+    strategy_b_otm_buffer: int = 200
+    strategy_b_short_premium_low: float = 40.0
+    strategy_b_short_premium_high: float = 50.0
+    strategy_b_short_premium_mid: float = 45.0
+
+    strategy_b_hedge_premium_low: float = 20.0
+    strategy_b_hedge_premium_high: float = 25.0
+    strategy_b_hedge_premium_mid: float = 22.5
+
+    # strike scan depth below (spot - buffer)
+    strategy_b_scan_width: int = 2000
 
 
 @dataclass(frozen=True)

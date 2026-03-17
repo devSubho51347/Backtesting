@@ -9,7 +9,7 @@ from pandas.api.types import is_datetime64tz_dtype
 
 from .cache import Cache
 from .config import BacktestConfig, BreezeCredentials
-from .timeutils import IST, ensure_ist, to_utc_z
+from .timeutils import IST, ensure_ist, to_breeze_dt
 
 
 class BreezeNotInstalledError(RuntimeError):
@@ -138,8 +138,8 @@ class BreezeClient:
             fetch_chunk=lambda f, t: self._normalize_ohlc(
                 self._breeze.get_historical_data_v2(
                     interval=self.cfg.interval,
-                    from_date=to_utc_z(f),
-                    to_date=to_utc_z(t),
+                    from_date=to_breeze_dt(f),
+                    to_date=to_breeze_dt(t),
                     stock_code=self.cfg.underlying_code,
                     exchange_code=self.cfg.spot_exchange_code,
                     product_type="cash",
@@ -154,6 +154,8 @@ class BreezeClient:
         expiry_ist: datetime,
         strike: int,
         right: Optional[str] = None,
+        *,
+        chunk_days: int | None = None,
     ) -> pd.DataFrame:
         expiry_ist = ensure_ist(expiry_ist)
         expiry_date_str = expiry_ist.date().isoformat()  # Breeze expects YYYY-MM-DD
@@ -175,8 +177,8 @@ class BreezeClient:
             fetch_chunk=lambda f, t: self._normalize_ohlc(
                 self._breeze.get_historical_data_v2(
                     interval=self.cfg.interval,
-                    from_date=to_utc_z(f),
-                    to_date=to_utc_z(t),
+                    from_date=to_breeze_dt(f),
+                    to_date=to_breeze_dt(t),
                     stock_code=self.cfg.underlying_code,
                     exchange_code=self.cfg.options_exchange_code,
                     product_type=self.cfg.options_product_type,
@@ -185,6 +187,7 @@ class BreezeClient:
                     strike_price=str(strike),
                 )
             ),
+            chunk_days=chunk_days,
         )
 
     def _get_ohlc_chunked(
@@ -198,7 +201,7 @@ class BreezeClient:
         # Breeze's historical endpoint appears to cap rows per call (often ~375 for
         # 5-minute interval). To avoid silent truncation, we fetch in small chunks.
         # 3 calendar days usually stays safely below such caps.
-        chunk_days: int = 3,
+        chunk_days: int | None = 3,
     ) -> pd.DataFrame:
         from_ist = ensure_ist(from_ist)
         to_ist = ensure_ist(to_ist)
@@ -208,6 +211,8 @@ class BreezeClient:
         extra_cache_key = extra_cache_key or {}
         all_parts: list[pd.DataFrame] = []
 
+        chunk_days = 3 if chunk_days is None else int(chunk_days)
+
         cursor = from_ist
         while cursor < to_ist:
             chunk_end = min(cursor + timedelta(days=chunk_days), to_ist)
@@ -216,8 +221,8 @@ class BreezeClient:
                 "schema": "v2",
                 "kind": kind,
                 "interval": self.cfg.interval,
-                "from": to_utc_z(cursor),
-                "to": to_utc_z(chunk_end),
+                "from": to_breeze_dt(cursor),
+                "to": to_breeze_dt(chunk_end),
                 **extra_cache_key,
             }
 
